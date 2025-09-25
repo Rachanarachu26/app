@@ -521,17 +521,50 @@ const FormAssistant = ({ backendUrl }) => {
                 </div>
 
                 {/* Chat Input */}
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Ask me anything about forms..."
-                    value={currentMessage}
-                    onChange={(e) => setCurrentMessage(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && sendChatMessage()}
-                    data-testid="chat-input"
-                  />
-                  <Button onClick={sendChatMessage} data-testid="send-chat-btn">
-                    📤
-                  </Button>
+                <div className="space-y-2">
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Ask me anything about forms... (e.g., 'How to fill name field?')"
+                      value={currentMessage}
+                      onChange={(e) => setCurrentMessage(e.target.value)}
+                      onKeyPress={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          sendChatMessage();
+                        }
+                      }}
+                      className="flex-1"
+                      data-testid="chat-input"
+                    />
+                    <Button 
+                      onClick={sendChatMessage} 
+                      disabled={!currentMessage.trim()}
+                      data-testid="send-chat-btn"
+                      className="px-4"
+                    >
+                      📤
+                    </Button>
+                  </div>
+                  
+                  {/* Quick action buttons */}
+                  <div className="flex flex-wrap gap-1">
+                    {[
+                      "Explain field examples",
+                      "Required documents", 
+                      "Common mistakes",
+                      "Form validation tips"
+                    ].map((quickAction, index) => (
+                      <Button
+                        key={index}
+                        variant="outline"
+                        size="sm"
+                        className="text-xs h-7 px-2"
+                        onClick={() => setCurrentMessage(quickAction)}
+                      >
+                        {quickAction}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
               </CardContent>
             </Card>
