@@ -224,10 +224,10 @@ const FormAssistant = ({ backendUrl }) => {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="max-w-6xl mx-auto">
           <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="upload" data-testid="upload-tab">📤 Upload Form</TabsTrigger>
+            <TabsTrigger value="upload" data-testid="upload-tab">📤 {t('upload_form')}</TabsTrigger>
             <TabsTrigger value="form" disabled={!formAnalysis} data-testid="form-tab">📝 Fill Form</TabsTrigger>
-            <TabsTrigger value="chat" data-testid="chat-tab">💬 AI Assistant</TabsTrigger>
-            <TabsTrigger value="templates" data-testid="templates-tab">📋 Templates</TabsTrigger>
+            <TabsTrigger value="chat" data-testid="chat-tab">💬 {t('ai_assistant')}</TabsTrigger>
+            <TabsTrigger value="templates" data-testid="templates-tab">📋 {t('templates')}</TabsTrigger>
           </TabsList>
 
           {/* Upload Tab */}
