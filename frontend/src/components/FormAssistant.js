@@ -203,7 +203,7 @@ const FormAssistant = ({ backendUrl }) => {
             FormBuddy AI
           </h1>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Your intelligent assistant for filling forms easily, accurately, and securely
+            {t('upload_description')}
           </p>
           
           {/* Language Selector */}
