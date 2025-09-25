@@ -448,18 +448,28 @@ const FormAssistant = ({ backendUrl }) => {
               </CardHeader>
               <CardContent className="flex-1 flex flex-col">
                 {/* Chat Messages */}
-                <div className="flex-1 overflow-y-auto space-y-4 mb-4" data-testid="chat-messages">
+                <div className="flex-1 overflow-y-auto space-y-4 mb-4 max-h-96" data-testid="chat-messages">
                   {chatMessages.length === 0 ? (
                     <div className="text-center text-gray-500 mt-8">
-                      <div className="text-4xl mb-2">💬</div>
-                      <p>Start a conversation! Ask me anything about forms.</p>
-                      <div className="mt-4 text-sm">
-                        <p>Try asking:</p>
-                        <ul className="mt-2 space-y-1">
-                          <li>• "How do I fill the date of birth field?"</li>
-                          <li>• "What documents do I need for this form?"</li>
-                          <li>• "Can you help me with the address section?"</li>
-                        </ul>
+                      <div className="text-4xl mb-3">🤖</div>
+                      <h3 className="font-medium text-gray-700 mb-2">Hi! I'm your FormBuddy AI Assistant</h3>
+                      <p className="text-sm mb-4">I can help you with any form-related questions. Ask me anything!</p>
+                      
+                      <div className="bg-gray-50 p-4 rounded-lg text-left">
+                        <p className="text-sm font-medium text-gray-700 mb-3">Try asking:</p>
+                        <div className="space-y-2">
+                          {["How do I fill the date of birth field?", "What documents do I need for this form?", "Can you explain the address section?", "What if I don't have all required information?"].map((question, index) => (
+                            <Button
+                              key={index}
+                              variant="ghost"
+                              size="sm"
+                              className="text-xs text-left justify-start w-full h-auto p-2 text-gray-600 hover:text-blue-600"
+                              onClick={() => setCurrentMessage(question)}
+                            >
+                              💬 "{question}"
+                            </Button>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   ) : (
@@ -471,24 +481,37 @@ const FormAssistant = ({ backendUrl }) => {
                         <div
                           className={`max-w-[80%] p-3 rounded-lg ${
                             msg.type === 'user'
-                              ? 'bg-blue-500 text-white'
-                              : 'bg-gray-100 text-gray-800'
+                              ? 'bg-blue-500 text-white ml-4'
+                              : 'bg-white border border-gray-200 text-gray-800 mr-4 shadow-sm'
                           }`}
                         >
-                          <p className="text-sm">{msg.message}</p>
+                          <div className="flex items-start gap-2 mb-2">
+                            {msg.type === 'bot' && <span className="text-lg">🤖</span>}
+                            {msg.type === 'user' && <span className="text-lg">👤</span>}
+                            <div className="flex-1">
+                              <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.message}</p>
+                              <p className="text-xs opacity-70 mt-1">
+                                {msg.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                              </p>
+                            </div>
+                          </div>
+                          
                           {msg.suggestions && msg.suggestions.length > 0 && (
-                            <div className="mt-2 space-y-1">
-                              {msg.suggestions.map((suggestion, idx) => (
-                                <Button
-                                  key={idx}
-                                  variant="ghost"
-                                  size="sm"
-                                  className="text-xs bg-white/20 hover:bg-white/30"
-                                  onClick={() => setCurrentMessage(suggestion)}
-                                >
-                                  {suggestion}
-                                </Button>
-                              ))}
+                            <div className="mt-3 pt-2 border-t border-gray-300">
+                              <p className="text-xs font-medium mb-2 opacity-80">💡 You might also ask:</p>
+                              <div className="space-y-1">
+                                {msg.suggestions.map((suggestion, idx) => (
+                                  <Button
+                                    key={idx}
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 h-auto p-2 justify-start w-full"
+                                    onClick={() => setCurrentMessage(suggestion)}
+                                  >
+                                    {suggestion}
+                                  </Button>
+                                ))}
+                              </div>
                             </div>
                           )}
                         </div>
