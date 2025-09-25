@@ -191,25 +191,34 @@ async def upload_form(file: UploadFile = File(...)):
 
 @api_router.post("/explain-field", response_model=FieldExplanation)
 async def explain_field(field_name: str, form_type: str = "general", language: str = "english"):
-    """Get explanation for a specific form field"""
+    """Get explanation for a specific form field with detailed examples"""
     try:
         chat = get_llm_chat()
         
+        # Enhanced field-specific examples and descriptions
+        field_examples = get_field_examples(field_name, form_type, language)
+        
         prompt = f"""
-        Explain the form field "{field_name}" for a {form_type} form in {language}.
-        Provide:
-        1. A clear description of what this field is for
-        2. A realistic example of how to fill it
-        3. Any helpful tips
+        You are a helpful form filling assistant. Explain the form field "{field_name}" for a {form_type} form in {language}.
+        
+        Provide a comprehensive explanation with:
+        1. Clear description of what this field is for and why it's needed
+        2. Multiple realistic examples showing proper format
+        3. Practical tips for filling it correctly
+        4. Common mistakes to avoid
+        
+        Field context: {field_name} in {form_type} form
         
         Respond in JSON format:
         {{
             "field_name": "{field_name}",
-            "description": "clear explanation",
-            "example": "realistic example",
+            "description": "detailed explanation of what this field is for and its purpose",
+            "example": "realistic example with proper formatting",
             "language": "{language}",
-            "tips": ["tip1", "tip2"]
+            "tips": ["practical tip 1", "common mistake to avoid", "formatting guideline"]
         }}
+        
+        Make the examples very specific and realistic for the field type and form context.
         """
         
         user_message = UserMessage(text=prompt)
@@ -220,18 +229,123 @@ async def explain_field(field_name: str, form_type: str = "general", language: s
             explanation_data = json.loads(response)
             return FieldExplanation(**explanation_data)
         except json.JSONDecodeError:
-            # Fallback if AI doesn't return proper JSON
-            return FieldExplanation(
-                field_name=field_name,
-                description=f"This field is used to enter your {field_name.replace('_', ' ')}.",
-                example="Example value",
-                language=language,
-                tips=[f"Make sure to enter valid {field_name.replace('_', ' ')}"]
-            )
+            # Enhanced fallback with better examples
+            return field_examples
             
     except Exception as e:
         logging.error(f"Error explaining field: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to generate explanation")
+        # Return enhanced fallback
+        return get_field_examples(field_name, form_type, language)
+
+def get_field_examples(field_name: str, form_type: str, language: str) -> FieldExplanation:
+    """Get enhanced field examples based on field type and form context"""
+    
+    # Enhanced field examples database
+    field_data = {
+        "full_name": {
+            "description": "Enter your complete legal name as it appears on official documents",
+            "example": "John Michael Smith",
+            "tips": ["Use your legal name from passport/ID", "Include middle name if space allows", "Capitalize first letter of each name"]
+        },
+        "first_name": {
+            "description": "Enter your first/given name only",
+            "example": "John",
+            "tips": ["Use only your first name", "Capitalize first letter", "No nicknames unless legal name"]
+        },
+        "last_name": {
+            "description": "Enter your family name/surname",
+            "example": "Smith",
+            "tips": ["Use your legal surname", "Include hyphenated names if applicable", "Capitalize properly"]
+        },
+        "email": {
+            "description": "Enter a valid email address for communication",
+            "example": "john.smith@gmail.com" if form_type == "general" else "john.smith@company.com",
+            "tips": ["Use professional email for job/gov forms", "Double-check spelling", "Avoid spaces or special characters"]
+        },
+        "phone": {
+            "description": "Enter your primary contact phone number",
+            "example": "+91-9876543210" if language != "english" else "+1-555-123-4567",
+            "tips": ["Include country code", "Use active number", "Format: +country-area-number"]
+        },
+        "date_of_birth": {
+            "description": "Enter your birth date in the specified format",
+            "example": "15/08/1990" if language != "english" else "08/15/1990",
+            "tips": ["Check DD/MM/YYYY vs MM/DD/YYYY format", "Must match ID documents", "Use leading zeros (01, 02)"]
+        },
+        "address": {
+            "description": "Enter your complete residential address",
+            "example": "123 Main Street, Apartment 4B, New York, NY 10001",
+            "tips": ["Include apartment/unit number", "Add postal/ZIP code", "Use current address"]
+        },
+        "father_name": {
+            "description": "Enter your father's full name as per official records",
+            "example": "Robert Michael Smith",
+            "tips": ["Use father's legal name", "Required for many government forms", "Match spelling from birth certificate"]
+        },
+        "mother_name": {
+            "description": "Enter your mother's full name as per official records", 
+            "example": "Mary Elizabeth Johnson",
+            "tips": ["Use mother's legal name", "Include maiden name if required", "Match official documents"]
+        },
+        "aadhaar_number": {
+            "description": "Enter your 12-digit Aadhaar identification number",
+            "example": "1234 5678 9012",
+            "tips": ["12 digits only", "Format with spaces as shown", "Keep Aadhaar card handy"]
+        },
+        "pan_number": {
+            "description": "Enter your PAN (Permanent Account Number) for tax identification",
+            "example": "ABCDE1234F", 
+            "tips": ["10 characters: 5 letters + 4 digits + 1 letter", "All uppercase", "From PAN card"]
+        },
+        "salary": {
+            "description": "Enter your current salary amount",
+            "example": "75,000" if form_type == "job_application" else "₹75,000",
+            "tips": ["Use current/expected salary", "Include currency if required", "Be honest and realistic"]
+        },
+        "experience": {
+            "description": "Enter your work experience in years",
+            "example": "3.5 years" if form_type == "job_application" else "3 years",
+            "tips": ["Count only relevant experience", "Include internships if applicable", "Be specific with years/months"]
+        },
+        "qualification": {
+            "description": "Enter your highest educational qualification",
+            "example": "Bachelor of Engineering (Computer Science)",
+            "tips": ["Include degree type and specialization", "Use full form, not abbreviations", "Most recent/highest degree"]
+        },
+        "university": {
+            "description": "Enter the name of your university/college",
+            "example": "University of California, Berkeley",
+            "tips": ["Full official name", "Include location if common name", "From degree certificate"]
+        },
+        "grade": {
+            "description": "Enter your academic grade/percentage/GPA",
+            "example": "85%" if language != "english" else "3.8 GPA",
+            "tips": ["Use format required (%, GPA, CGPA)", "From official transcripts", "Round to appropriate decimals"]
+        }
+    }
+    
+    # Get field data or create default
+    field_info = field_data.get(field_name, {
+        "description": f"Enter your {field_name.replace('_', ' ')} information",
+        "example": f"Your {field_name.replace('_', ' ')} here",
+        "tips": [f"Provide accurate {field_name.replace('_', ' ')}", "Check spelling carefully", "Use official format if applicable"]
+    })
+    
+    # Customize based on form type
+    if form_type == "government":
+        field_info["tips"].append("Must match government ID documents exactly")
+    elif form_type == "job_application":
+        field_info["tips"].append("Use professional information relevant to the job")
+    elif form_type == "university":
+        field_info["tips"].append("Ensure information matches academic records")
+    
+    return FieldExplanation(
+        field_name=field_name,
+        description=field_info["description"],
+        example=field_info["example"],
+        language=language,
+        tips=field_info["tips"]
+    )
 
 @api_router.post("/chat", response_model=ChatResponse)
 async def chat_with_assistant(chat_message: ChatMessage):
