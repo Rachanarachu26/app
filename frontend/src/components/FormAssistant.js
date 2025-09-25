@@ -358,36 +358,77 @@ const FormAssistant = ({ backendUrl }) => {
                 <div>
                   <Card className="sticky top-4">
                     <CardHeader>
-                      <CardTitle>Field Help</CardTitle>
+                      <CardTitle className="flex items-center gap-2">
+                        💡 Field Help
+                        {selectedField && (
+                          <Badge variant="outline" className="text-xs">
+                            {selectedField.required ? "Required" : "Optional"}
+                          </Badge>
+                        )}
+                      </CardTitle>
                     </CardHeader>
                     <CardContent>
                       {fieldExplanation ? (
-                        <div className="space-y-3">
-                          <h4 className="font-medium text-blue-600">
-                            {fieldExplanation.field_name.replace('_', ' ')}
-                          </h4>
-                          <p className="text-sm text-gray-600">
-                            {fieldExplanation.description}
-                          </p>
-                          <div className="bg-blue-50 p-3 rounded-lg">
-                            <p className="text-xs text-blue-800 font-medium mb-1">Example:</p>
-                            <p className="text-sm text-blue-700">{fieldExplanation.example}</p>
+                        <div className="space-y-4">
+                          <div>
+                            <h4 className="font-semibold text-blue-600 mb-2">
+                              📝 {fieldExplanation.field_name.replace('_', ' ').toUpperCase()}
+                            </h4>
+                            <p className="text-sm text-gray-700 leading-relaxed">
+                              {fieldExplanation.description}
+                            </p>
                           </div>
+                          
+                          <div className="bg-green-50 border border-green-200 p-3 rounded-lg">
+                            <p className="text-xs font-medium text-green-800 mb-1 flex items-center gap-1">
+                              ✅ Example:
+                            </p>
+                            <p className="text-sm text-green-700 font-mono bg-white px-2 py-1 rounded border">
+                              {fieldExplanation.example}
+                            </p>
+                          </div>
+                          
                           {fieldExplanation.tips && fieldExplanation.tips.length > 0 && (
-                            <div>
-                              <p className="text-xs font-medium text-gray-700 mb-2">Tips:</p>
-                              <ul className="text-xs text-gray-600 space-y-1">
+                            <div className="bg-amber-50 border border-amber-200 p-3 rounded-lg">
+                              <p className="text-xs font-medium text-amber-800 mb-2 flex items-center gap-1">
+                                💡 Helpful Tips:
+                              </p>
+                              <ul className="text-xs text-amber-700 space-y-1">
                                 {fieldExplanation.tips.map((tip, index) => (
-                                  <li key={index}>• {tip}</li>
+                                  <li key={index} className="flex items-start gap-2">
+                                    <span className="text-amber-500 text-xs mt-0.5">•</span>
+                                    <span>{tip}</span>
+                                  </li>
                                 ))}
                               </ul>
                             </div>
                           )}
+                          
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="w-full text-xs"
+                            onClick={() => setCurrentMessage(`Tell me more about ${fieldExplanation.field_name.replace('_', ' ')} field`)}
+                          >
+                            🤖 Ask AI for more help
+                          </Button>
                         </div>
                       ) : (
-                        <p className="text-sm text-gray-500">
-                          Hover over any form field to get helpful explanations and examples.
-                        </p>
+                        <div className="text-center py-6">
+                          <div className="text-3xl mb-2">👆</div>
+                          <p className="text-sm text-gray-500 mb-3">
+                            Hover over any form field to get detailed explanations, examples, and helpful tips.
+                          </p>
+                          <div className="bg-blue-50 p-3 rounded-lg text-left">
+                            <p className="text-xs text-blue-700 font-medium mb-1">You'll see:</p>
+                            <ul className="text-xs text-blue-600 space-y-1">
+                              <li>• Clear field explanations</li>
+                              <li>• Realistic examples</li>
+                              <li>• Helpful filling tips</li>
+                              <li>• Format guidelines</li>
+                            </ul>
+                          </div>
+                        </div>
                       )}
                     </CardContent>
                   </Card>
