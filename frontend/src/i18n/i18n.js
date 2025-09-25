@@ -6,7 +6,11 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 const resources = {
   en: {
     translation: {
-      "upload_form": "Upload Your Form",
+      "upload_description": "Your intelligent assistant for filling forms easily, accurately, and securely",
+      "upload_form": "Upload Form",
+      "ai_assistant": "AI Assistant",
+      "templates": "Templates",
+      "upload_title": "Upload Your Form",
       "upload_description": "Upload PDF or image files to get started. Our AI will analyze and help you fill the form.",
       "drag_drop": "Drag & drop your form here, or click to browse",
       "file_support": "Supports PDF, JPG, PNG (max 10MB)",
