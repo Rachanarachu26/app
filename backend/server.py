@@ -165,15 +165,15 @@ async def analyze_form_image(file: UploadFile) -> FormAnalysis:
 @api_router.post("/upload-form", response_model=FormAnalysis)
 async def upload_form(file: UploadFile = File(...)):
     """Upload and analyze a form (PDF, image, etc.)"""
-    try:
-        if not file.filename:
-            raise HTTPException(status_code=400, detail="No file provided")
-            
-        # Validate file type
-        allowed_types = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg']
-        if file.content_type not in allowed_types:
-            raise HTTPException(status_code=400, detail="Unsupported file type")
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No file provided")
         
+    # Validate file type
+    allowed_types = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg']
+    if file.content_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="Unsupported file type")
+    
+    try:
         # Analyze form
         form_analysis = await analyze_form_image(file)
         
