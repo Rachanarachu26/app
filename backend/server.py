@@ -349,37 +349,129 @@ def get_field_examples(field_name: str, form_type: str, language: str) -> FieldE
 
 @api_router.post("/chat", response_model=ChatResponse)
 async def chat_with_assistant(chat_message: ChatMessage):
-    """Chat with the form filling assistant"""
+    """Enhanced chat with the form filling assistant"""
     try:
         chat = get_llm_chat()
         
-        context_prompt = f"User is asking about forms"
-        if chat_message.form_context:
-            context_prompt += f" (Form context: {chat_message.form_context})"
-        
-        prompt = f"""
-        {context_prompt}
-        
-        User question in {chat_message.language}: {chat_message.message}
-        
-        Please respond in {chat_message.language} with:
-        1. A helpful answer to their question
-        2. Relevant suggestions if applicable
-        
-        Be conversational, friendly, and supportive. Focus on helping them complete their form successfully.
+        # Enhanced context-aware prompt
+        context_prompt = f"""
+You are FormBuddy AI, an expert form filling assistant. You help users complete forms accurately and efficiently.
+
+CONTEXT:
+- User language: {chat_message.language}
+- Form context: {chat_message.form_context or 'General form assistance'}
+
+CAPABILITIES:
+1. Explain any form field in detail with examples
+2. Provide step-by-step guidance for form completion
+3. Help with document requirements and preparation
+4. Clarify form-specific rules and regulations
+5. Suggest best practices for different form types
+6. Help with common form filling challenges
+
+USER QUESTION: {chat_message.message}
+
+INSTRUCTIONS:
+- Always respond in {chat_message.language}
+- Be conversational, friendly, and supportive
+- Provide specific, actionable advice
+- Include examples when helpful
+- If asking about a specific field, provide detailed explanation with proper examples
+- For document questions, list exactly what's needed
+- For unclear questions, ask clarifying questions
+- Keep responses helpful but concise
+
+Provide practical suggestions that help the user complete their form successfully.
         """
         
-        user_message = UserMessage(text=prompt)
+        user_message = UserMessage(text=context_prompt)
         response = await chat.send_message(user_message)
+        
+        # Generate contextual suggestions based on the query
+        suggestions = generate_contextual_suggestions(chat_message.message, chat_message.form_context)
         
         return ChatResponse(
             response=response,
-            suggestions=["Try asking about specific field requirements", "Request form templates", "Ask for autofill suggestions"]
+            suggestions=suggestions
         )
         
     except Exception as e:
         logging.error(f"Error in chat: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to process chat message")
+        # Provide helpful fallback response
+        return ChatResponse(
+            response="I'm here to help with your form! Could you please rephrase your question? I can help explain form fields, provide examples, or guide you through the completion process.",
+            suggestions=["How do I fill the name field?", "What documents do I need?", "Show me an example for address field"]
+        )
+
+def generate_contextual_suggestions(user_message: str, form_context: str = None) -> List[str]:
+    """Generate contextual suggestions based on user query and form type"""
+    
+    message_lower = user_message.lower()
+    
+    # Field-specific suggestions
+    if any(field in message_lower for field in ['name', 'full name', 'first name', 'last name']):
+        return [
+            "What if I have a middle name?",
+            "Should I use my nickname?",
+            "How to handle hyphenated names?"
+        ]
+    
+    if any(field in message_lower for field in ['email', 'e-mail']):
+        return [
+            "Can I use personal email for job applications?",
+            "What if I don't have an email?",
+            "Should I create a new professional email?"
+        ]
+    
+    if any(field in message_lower for field in ['phone', 'mobile', 'contact']):
+        return [
+            "How to format international numbers?",
+            "Should I include country code?",
+            "What if I have multiple numbers?"
+        ]
+    
+    if any(field in message_lower for field in ['address', 'residence']):
+        return [
+            "What if I recently moved?",
+            "How to format apartment addresses?",
+            "Should I use permanent or current address?"
+        ]
+    
+    if any(field in message_lower for field in ['date', 'birth', 'dob']):
+        return [
+            "What date format should I use?",
+            "What if birth certificate has different date?",
+            "How to handle missing birth records?"
+        ]
+    
+    # Form-type specific suggestions
+    if form_context == "government":
+        return [
+            "What documents do I need for government forms?",
+            "How to get Aadhaar/PAN if I don't have one?",
+            "What if my name differs across documents?"
+        ]
+    elif form_context == "job_application":
+        return [
+            "How to highlight my best qualifications?",
+            "What salary should I mention?",
+            "Should I attach cover letter?"
+        ]
+    elif form_context == "university":
+        return [
+            "What academic documents are required?",
+            "How to calculate GPA/percentage?",
+            "What if I'm still studying?"
+        ]
+    
+    # General suggestions
+    return [
+        "How to avoid common form mistakes?",
+        "What if I don't have required information?",
+        "Can you explain this field with examples?",
+        "What documents should I prepare?",
+        "How to ensure my form gets accepted?"
+    ]
 
 @api_router.post("/autofill-suggestions", response_model=List[AutofillSuggestion])
 async def get_autofill_suggestions(form_fields: List[str], user_id: Optional[str] = None):
